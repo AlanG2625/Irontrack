@@ -1,0 +1,55 @@
+# Entornos virtuales
+.venv/
+venv/
+env/
+ENV/
+
+# Python cache y compilados
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Empaquetado y builds (Flet / Android / Desktop)
+.flet/
+build/
+dist/
+*.apk
+*.aab
+*.ipa
+*.spec
+
+# Bases de datos locales y datos de usuario
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Variables de entorno, claves y firmas
+.env
+.env.*
+*.key
+*.pem
+*.jks
+*.keystore
+
+# Logs y archivos temporales
+*.log
+*.tmp
+
+# Editores y sistema operativo
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

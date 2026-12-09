@@ -1,0 +1,25 @@
+[project]
+name = "irontrack"
+version = "1.0.0"
+description = "IronTrack - Seguimiento de entrenamiento Winter Arc"
+requires-python = ">=3.10"
+dependencies = [
+    "flet==1.1.4",
+    "flet-charts==1.1.4",
+    "flet-audio==1.1.4",
+    "flet-notifications==1.1.4",
+    "httpx>=0.27.0",
+]
+
+[tool.flet]
+org = "com.alan.irontrack"
+product = "IronTrack"
+description = "IronTrack - Seguimiento de entrenamiento Winter Arc"
+
+[tool.flet.app]
+icon = "assets/icon.png"
+
+[tool.flet.android.permission]
+"android.permission.POST_NOTIFICATIONS" = true
+"android.permission.SCHEDULE_EXACT_ALARM" = true
+"android.permission.VIBRATE" = true
