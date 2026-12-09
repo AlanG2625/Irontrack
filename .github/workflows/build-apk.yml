@@ -2,16 +2,27 @@ name: Build IronTrack APK
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - main
-      - master
+    inputs:
+      arch:
+        description: "Arquitectura Android (arm64-v8a recomendado para la mayoría de teléfonos)"
+        required: true
+        default: "arm64-v8a"
+        type: choice
+        options:
+          - arm64-v8a
+          - all
 
 jobs:
   build-apk:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
 
     steps:
+      - name: Liberar espacio en disco del runner
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost
+          df -h
+
       - name: Descargar código del repositorio
         uses: actions/checkout@v4
 
@@ -19,18 +30,14 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-
-      - name: Configurar Java 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: "temurin"
-          java-version: "17"
+          cache: "pip"
 
       - name: Configurar Flutter
         uses: subosito/flutter-action@v2
         with:
           flutter-version: "3.47.9"
           channel: "stable"
+          cache: true
 
       - name: Instalar dependencias de Python
         run: |
@@ -38,11 +45,22 @@ jobs:
           pip install -r requirements.txt
 
       - name: Compilar APK con Flet
-        run: flet build apk --yes
+        env:
+          GRADLE_OPTS: "-Dorg.gradle.daemon=false -Dorg.gradle.workers.max=2 -Dorg.gradle.jvmargs=-Xmx2560m -XX:MaxMetaspaceSize=512m"
+          JAVA_TOOL_OPTIONS: "-Xmx2048m"
+        run: |
+          if [ "${{ inputs.arch }}" = "all" ]; then
+            flet build apk --yes --exclude tests .github -v
+          else
+            flet build apk --yes --arch "${{ inputs.arch }}" --exclude tests .github -v
+          fi
+
+      - name: Verificar APK generado
+        run: ls -lh build/apk/
 
       - name: Subir APK generado
         uses: actions/upload-artifact@v4
         with:
-          name: irontrack-apk
+          name: irontrack-apk-${{ inputs.arch }}
           path: build/apk/*.apk
           if-no-files-found: error
